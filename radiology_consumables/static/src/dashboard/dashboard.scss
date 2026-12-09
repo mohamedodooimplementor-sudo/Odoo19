@@ -47,6 +47,17 @@
             display: flex; align-items: center; justify-content: center;
             background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28);
         }
+        .o_rc_banner_logo {
+            flex: 0 0 auto; height: 3.6rem; min-width: 3.6rem; max-width: 10rem; padding: .35rem;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: .95rem; background: rgba(255, 255, 255, .96);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+            img { max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain; }
+        }
+        .o_rc_banner_company {
+            font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+            color: rgba(255, 255, 255, .85);
+        }
         .btn-light { color: #0f4c81; }
         &.o_rc_banner_analytics {
             background: linear-gradient(120deg, #3730a3 0%, #6d28d9 45%, #be185d 100%);
@@ -62,4 +73,7 @@
     .o_rc_badge_in_transit { background: #f97316; }
     .o_rc_badge_received { background: #22c55e; }
     .o_rc_badge_cancel { background: #ef4444; }
+    .o_rc_badge_prep { background: #3b82f6; }
+    .o_rc_badge_scan { background: #8b5cf6; }
+    .o_rc_badge_done { background: #22c55e; }
 }

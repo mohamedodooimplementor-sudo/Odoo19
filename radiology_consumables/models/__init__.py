@@ -5,7 +5,9 @@ from . import expiry
 from . import stock_mixin
 from . import template
 from . import consumption
+from . import condition_wizard
 from . import issue
+from . import scrap
 from . import room_par
 from . import sale
 from . import product_template

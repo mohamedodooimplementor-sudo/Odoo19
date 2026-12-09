@@ -260,6 +260,7 @@ class RcExamConsumptionAnalytics(models.Model):
 
         exam_ids = sorted({r['consumption_id'][0] for r in rows if r['consumption_id']})
         return {
+            'company': self._rc_banner_company(),
             'currency': self.env.company.currency_id.symbol,
             'kpis': totals,
             'previous': previous,

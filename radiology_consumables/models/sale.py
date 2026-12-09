@@ -1,6 +1,8 @@
 import logging
 import math
 
+from lxml import etree
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -33,6 +35,94 @@ class SaleOrder(models.Model):
                 not invoices or any(
                     inv.state == 'draft' or inv.payment_state in ('not_paid', 'partial')
                     for inv in invoices))
+
+    rc_payment_state = fields.Selection(
+        [('not_invoiced', 'Not Invoiced'),
+         ('not_paid', 'Not Paid'),
+         ('partial', 'Partially Paid'),
+         ('paid', 'Paid')],
+        string='Payment Status', compute='_compute_rc_payment_state', store=True, index=True,
+        help='Same idea as the invoice payment status, shown on the sales order.')
+    rc_payment_count = fields.Integer(string='Payments', compute='_compute_rc_payment_count')
+
+    def _rc_payable_invoices(self):
+        """Customer invoices of the order that still count (not cancelled, not reversed)."""
+        self.ensure_one()
+        return self.sudo().invoice_ids.filtered(
+            lambda m: m.move_type == 'out_invoice' and m.state != 'cancel'
+            and m.payment_state != 'reversed')
+
+    # depends go through stored fields only (order lines -> invoice lines -> invoice), so the
+    # stored value is refreshed whenever an invoice is posted, paid, or its payment is undone
+    @api.depends('state',
+                 'order_line.invoice_lines.move_id.state',
+                 'order_line.invoice_lines.move_id.payment_state')
+    def _compute_rc_payment_state(self):
+        paid_states = ('paid', 'in_payment')
+        for order in self:
+            invoices = order._rc_payable_invoices()
+            if not invoices:
+                order.rc_payment_state = 'not_invoiced'
+            elif all(i.state == 'posted' and i.payment_state in paid_states for i in invoices):
+                order.rc_payment_state = 'paid'
+            elif any(i.state == 'posted' and i.payment_state in paid_states + ('partial',)
+                     for i in invoices):
+                order.rc_payment_state = 'partial'
+            else:
+                order.rc_payment_state = 'not_paid'
+
+    def _rc_get_payments(self):
+        """Payments reconciled with the posted invoices of this order."""
+        self.ensure_one()
+        payments = self.env['account.payment'].sudo()
+        for invoice in self._rc_payable_invoices().filtered(lambda m: m.state == 'posted'):
+            payments |= invoice._get_reconciled_payments()
+        # online payments made from the order itself (payment transactions)
+        if 'transaction_ids' in self._fields:
+            payments |= self.sudo().transaction_ids.payment_id
+        return payments
+
+    @api.depends('invoice_ids.state', 'invoice_ids.payment_state', 'invoice_ids.amount_residual')
+    def _compute_rc_payment_count(self):
+        for order in self:
+            order.rc_payment_count = len(order._rc_get_payments())
+
+    @api.model
+    def _get_view(self, view_id=None, view_type='form', **options):
+        """Keep a single payments smart button on the order: ours replaces any
+        standard payment / transaction button of the form."""
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type in ('list', 'tree') and not arch.xpath("//field[@name='rc_payment_state']"):
+            # whichever list the menu opens (orders, quotations, custom), show the payment status
+            anchor = arch.xpath("//field[@name='invoice_status']") or arch.xpath("//field[@name='state']")
+            if anchor:
+                field = etree.Element('field', {
+                    'name': 'rc_payment_state', 'widget': 'badge', 'optional': 'show',
+                    'invisible': "state not in ('sale', 'done')",
+                    'decoration-success': "rc_payment_state == 'paid'",
+                    'decoration-warning': "rc_payment_state == 'partial'",
+                    'decoration-danger': "rc_payment_state == 'not_paid'",
+                    'decoration-muted': "rc_payment_state == 'not_invoiced'",
+                })
+                anchor[0].addnext(field)
+        if view_type == 'form':
+            for btn in arch.xpath("//div[@name='button_box']/button"):
+                name = btn.get('name') or ''
+                if name != 'action_view_rc_payments' and (
+                        'payment' in name or 'transaction' in name):
+                    btn.getparent().remove(btn)
+        return arch, view
+
+    def action_view_rc_payments(self):
+        self.ensure_one()
+        payments = self._rc_get_payments()
+        action = self.env['ir.actions.act_window']._for_xml_id('account.action_account_payments')
+        action['domain'] = [('id', 'in', payments.ids)]
+        action['context'] = {'create': False}
+        if len(payments) == 1:
+            action['views'] = [(self.env.ref('account.view_account_payment_form').id, 'form')]
+            action['res_id'] = payments.id
+        return action
 
     def action_rc_register_payment(self):
         """Pay from the sales order: create and post the invoice when needed,

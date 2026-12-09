@@ -36,6 +36,8 @@
     <!-- Inventory and room stock -->
     <menuitem id="rc_menu_room_stock" name="Room Stock" parent="rc_menu_inventory"
               action="rc_room_stock_action" sequence="20" groups="group_rc_nurse"/>
+    <menuitem id="rc_menu_scrap" name="Scrap" parent="rc_menu_inventory"
+              action="rc_scrap_action" sequence="25" groups="group_rc_nurse"/>
     <menuitem id="rc_menu_room_levels" name="Room Stock Levels" parent="rc_menu_inventory"
               action="rc_room_levels_action" sequence="30" groups="group_rc_storekeeper"/>
 

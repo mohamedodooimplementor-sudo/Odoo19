@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Room Scrap document -->
+    <record id="rc_scrap_view_list" model="ir.ui.view">
+        <field name="name">rc.scrap.list</field>
+        <field name="model">rc.scrap</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancel'" decoration-success="state == 'done'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="room_id"/>
+                <field name="loss_location_id" optional="show"/>
+                <field name="exam_id" optional="show"/>
+                <field name="user_id" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="rc_scrap_view_form" model="ir.ui.view">
+        <field name="name">rc.scrap.form</field>
+        <field name="model">rc.scrap</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_picking" type="object" class="oe_stat_button"
+                                icon="fa-truck" invisible="picking_count == 0">
+                            <field name="picking_count" widget="statinfo" string="Stock Transfers"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="room_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="loss_location_id"/>
+                            <field name="exam_id" invisible="not exam_id"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="user_id" readonly="state != 'draft'"/>
+                            <field name="picking_id" invisible="not picking_id" domain="[]"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products" name="products">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="tracking" column_invisible="True"/>
+                                    <field name="lot_id" readonly="tracking == 'none'" options="{'no_create': True}"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="reason"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                            <field name="notes" placeholder="Notes..." readonly="state != 'draft'"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="rc_scrap_view_search" model="ir.ui.view">
+        <field name="name">rc.scrap.search</field>
+        <field name="model">rc.scrap</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="room_id"/>
+                <field name="exam_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="my_rooms" string="My Rooms" domain="[('room_id.rc_responsible_ids', '=', uid)]"/>
+                <group>
+                    <filter name="group_room" string="Room" context="{'group_by': 'room_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="rc_scrap_action" model="ir.actions.act_window">
+        <field name="name">Scrap</field>
+        <field name="res_model">rc.scrap</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="rc_scrap_view_search"/>
+        <field name="context">{'search_default_my_rooms': 1}</field>
+    </record>
+
+    <!-- Scrap wizard opened from the exam -->
+    <record id="rc_exam_scrap_wizard_form" model="ir.ui.view">
+        <field name="name">rc.exam.scrap.wizard.form</field>
+        <field name="model">rc.exam.scrap.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="exam_id"/>
+                        <field name="room_id"/>
+                    </group>
+                    <group>
+                        <field name="loss_location_id"/>
+                        <field name="company_id" invisible="1"/>
+                    </group>
+                </group>
+                <field name="line_ids">
+                    <list editable="bottom" decoration-warning="qty &gt; qty_exam">
+                        <field name="exam_id" column_invisible="True"/>
+                        <field name="available_product_ids" column_invisible="True"/>
+                        <field name="product_id" options="{'no_create': True}"/>
+                        <field name="tracking" column_invisible="True"/>
+                        <field name="lot_id" readonly="tracking == 'none'" options="{'no_create': True}"/>
+                        <field name="qty_exam"/>
+                        <field name="qty"/>
+                        <field name="uom_id"/>
+                        <field name="reason"/>
+                        <field name="notes"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary"
+                            title="Scrap the products and reduce their quantity on the exam"/>
+                    <button name="action_confirm_replace" string="Confirm &amp; Replace" type="object"
+                            class="btn-secondary"
+                            title="Scrap the products but keep the exam quantity unchanged"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Exam form: Scrap button and smart button -->
+    <record id="rc_consumption_view_form_scrap" model="ir.ui.view">
+        <field name="name">rc.exam.consumption.form.scrap</field>
+        <field name="model">rc.exam.consumption</field>
+        <field name="inherit_id" ref="rc_consumption_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_reload_lines']" position="before">
+                <button name="action_open_scrap_wizard" string="Scrap" type="object"
+                        invisible="state == 'cancel' or not line_ids"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_scraps" type="object" class="oe_stat_button"
+                        icon="fa-trash" invisible="scrap_count == 0">
+                    <field name="scrap_count" widget="statinfo" string="Scrap"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

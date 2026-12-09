@@ -21,9 +21,15 @@
         <field name="model">rc.exam.consumption</field>
         <field name="arch" type="xml">
             <form>
+                <field name="condition_hint" invisible="1"/>
+                <div class="alert alert-warning" role="alert"
+                     invisible="state != 'draft' or not condition_hint">
+                    <i class="fa fa-exclamation-triangle me-1"/>
+                    <field name="condition_hint" class="d-inline" readonly="1" nolabel="1"/>
+                </div>
                 <header>
                     <button name="%(action_report_rc_consumption)d" string="Print Exam" type="action" class="btn-secondary"/>
-                    <button name="action_confirm_prep" string="Confirm Preparation" type="object"
+                    <button name="action_confirm_prep_check" string="Confirm Preparation" type="object"
                             class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_confirm_scan" string="Confirm Scan" type="object"
                             class="btn-primary" invisible="state != 'prep'"/>

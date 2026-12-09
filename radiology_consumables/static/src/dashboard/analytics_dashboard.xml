@@ -6,8 +6,13 @@
 
  <div class="o_rc_banner o_rc_banner_analytics d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
   <div class="d-flex align-items-center gap-3">
-   <div class="o_rc_banner_icon"><i class="fa fa-bar-chart"/></div>
-   <div><h2 class="mb-1">Cost &amp; Performance Analytics</h2><div class="o_rc_banner_sub">Actual validated consumables cost, room efficiency and examination economics</div></div>
+   <t t-if="this.state.data.company">
+                        <div class="o_rc_banner_logo"><img t-att-src="this.state.data.company.logo_url" t-att-alt="this.state.data.company.name"/></div>
+                    </t>
+                    <t t-else="">
+                        <div class="o_rc_banner_icon"><i class="fa fa-bar-chart"/></div>
+                    </t>
+   <div><div class="o_rc_banner_company" t-if="this.state.data.company" t-out="this.state.data.company.name"/><h2 class="mb-1">Cost &amp; Performance Analytics</h2><div class="o_rc_banner_sub">Actual validated consumables cost, room efficiency and examination economics</div></div>
   </div>
   <div class="d-flex gap-2">
    <button class="btn btn-outline-light" t-on-click="this.openExams" t-att-disabled="!this.state.data.exam_ids.length"><i class="fa fa-list me-1"/>View examinations</button>

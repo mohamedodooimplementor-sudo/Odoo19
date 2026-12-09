@@ -42,7 +42,33 @@ class RcExamConsumption(models.Model):
     with_contrast = fields.Boolean()
     allergy_case = fields.Boolean()
     needs_gown = fields.Boolean()
+    condition_hint = fields.Char(compute='_compute_condition_hint')
     line_ids = fields.One2many('rc.exam.consumption.line', 'consumption_id', string='Consumables')
+
+    @api.depends('template_id', 'template_id.line_ids.on_contrast',
+                 'template_id.line_ids.on_allergy', 'template_id.line_ids.on_gown',
+                 'with_contrast', 'allergy_case', 'needs_gown', 'state')
+    def _compute_condition_hint(self):
+        """Warn when the template has conditional items whose case box is unticked."""
+        for rec in self:
+            missing = rec._rc_missing_conditions() if rec.state == 'draft' else []
+            rec.condition_hint = _(
+                'Check the case conditions that apply: %s. The template has items that '
+                'are added only when these are ticked; they are added as soon as you tick.',
+                ', '.join(missing)) if missing else False
+
+    def _rc_missing_conditions(self):
+        """Labels of the case conditions the template uses but the exam has not ticked."""
+        self.ensure_one()
+        lines = self.template_id.line_ids
+        missing = []
+        if not self.with_contrast and any(lines.mapped('on_contrast')):
+            missing.append(_('With Contrast'))
+        if not self.allergy_case and any(lines.mapped('on_allergy')):
+            missing.append(_('Allergy Case'))
+        if not self.needs_gown and any(lines.mapped('on_gown')):
+            missing.append(_('Needs Gown'))
+        return missing
 
     @api.constrains('ris_ref', 'company_id')
     def _check_ris_ref(self):
@@ -74,21 +100,46 @@ class RcExamConsumption(models.Model):
                 raise AccessError(_('The room, exam and company cannot change after the first stage is confirmed.'))
         return super().write(vals)
 
-    def _rc_fill_lines(self):
-        for rec in self:
-            cmds = [Command.clear()]
-            for l in rec.template_id.line_ids:
-                if l.condition == 'contrast' and not rec.with_contrast:
-                    continue
-                if l.condition == 'allergy' and not rec.allergy_case:
-                    continue
-                if l.condition == 'gown' and not rec.needs_gown:
-                    continue
+    def _rc_sync_commands(self):
+        """Commands that bring the open lines in line with the template and the case
+        conditions, without touching lines added by hand or quantities already edited."""
+        self.ensure_one()
+        wanted = self.template_id.line_ids.filtered(lambda tl: tl._rc_applies(self))
+        current = self.line_ids.filtered(lambda l: not l.locked and not l.move_id)
+        present = {l.template_line_id for l in self.line_ids if l.template_line_id}
+        by_template = {l.template_line_id: l for l in current if l.template_line_id}
+        adoptable = current.filtered(lambda l: not l.template_line_id)
+        done = PHASES_DONE.get(self.state, 0)
+        cmds = []
+        for tl in wanted:
+            if tl in present:
+                continue
+            if tl.phase in PHASE_ORDER and PHASE_ORDER.index(tl.phase) < done:
+                continue  # that stage is already confirmed
+            # A line made before this feature (or by hand) for the same item is reused.
+            same = adoptable.filtered(
+                lambda l: l.phase == tl.phase and l.product_id == tl.product_id)[:1]
+            if same:
+                adoptable -= same
+                cmds.append(Command.update(same.id, {'template_line_id': tl.id}))
+            else:
                 cmds.append(Command.create({
-                    'phase': l.phase, 'product_id': l.product_id.id,
-                    'qty_planned': l.qty, 'qty_done': l.qty,
+                    'phase': tl.phase, 'product_id': tl.product_id.id,
+                    'qty_planned': tl.qty, 'qty_done': tl.qty,
+                    'template_line_id': tl.id,
                 }))
-            rec.line_ids = cmds
+        for tl, line in by_template.items():
+            if tl not in wanted:
+                cmds.append(Command.delete(line.id))
+        return cmds
+
+    def _rc_fill_lines(self):
+        """Add the lines the template calls for and drop the ones it no longer does.
+        Lines added by hand are kept."""
+        for rec in self:
+            cmds = rec._rc_sync_commands()
+            if cmds:
+                rec.line_ids = cmds
 
     @api.onchange('service_product_id')
     def _onchange_service_product_id(self):
@@ -99,10 +150,22 @@ class RcExamConsumption(models.Model):
             ], limit=1)
             self.template_id = tmpl
             self._rc_fill_lines()
+            return self._rc_condition_warning()
 
     @api.onchange('template_id')
     def _onchange_template_id(self):
         self._rc_fill_lines()
+        return self._rc_condition_warning()
+
+    @api.onchange('with_contrast', 'allergy_case', 'needs_gown')
+    def _onchange_case_conditions(self):
+        if self.state == 'draft':
+            self._rc_fill_lines()
+
+    def _rc_condition_warning(self):
+        self._compute_condition_hint()
+        if self.condition_hint:
+            return {'warning': {'title': _('Case conditions'), 'message': self.condition_hint}}
 
     picking_ids = fields.Many2many('stock.picking', compute='_compute_picking_ids', string='Stock Transfers')
     picking_count = fields.Integer(compute='_compute_picking_ids')
@@ -112,11 +175,16 @@ class RcExamConsumption(models.Model):
 
     @api.depends('line_ids', 'sale_order_id', 'room_id')
     def _compute_smart_button_counts(self):
-        RoomPar = self.env['rc.room.par']
+        Quant = self.env['stock.quant'].sudo()
         for rec in self:
             rec.consumable_count = len(rec.line_ids)
             rec.sales_order_count = 1 if rec.sale_order_id else 0
-            rec.room_stock_count = RoomPar.search_count([('room_id', '=', rec.room_id.id)]) if rec.room_id else 0
+            rec.room_stock_count = Quant.search_count(rec._rc_room_stock_domain()) if rec.room_id else 0
+
+    def _rc_room_stock_domain(self):
+        """Same rows as the Room Stock page, limited to this exam's room."""
+        self.ensure_one()
+        return [('location_id', 'child_of', self.room_id.id), ('quantity', '>', 0)]
 
     def action_view_consumables(self):
         self.ensure_one()
@@ -144,15 +212,15 @@ class RcExamConsumption(models.Model):
         }
 
     def action_view_room_stock(self):
+        """Open the Room Stock page (the Inventory > Room Stock list) for this room."""
         self.ensure_one()
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('Room Stock'),
-            'res_model': 'rc.room.par',
-            'view_mode': 'list,form',
-            'domain': [('room_id', '=', self.room_id.id)],
-            'target': 'current',
-        }
+        if not self.room_id:
+            raise UserError(_('Choose the room first.'))
+        action = self.env['ir.actions.act_window']._for_xml_id('radiology_consumables.rc_room_stock_action')
+        action['name'] = _('Room Stock: %s', self.room_id.display_name)
+        action['domain'] = self._rc_room_stock_domain()
+        action['context'] = {'search_default_group_product': 1}
+        return action
 
     @api.depends('line_ids.move_id.picking_id')
     def _compute_picking_ids(self):
@@ -237,6 +305,21 @@ class RcExamConsumption(models.Model):
     def action_confirm_prep(self):
         self._rc_confirm_phase('prep', 'draft', 'prep')
 
+    def action_confirm_prep_check(self):
+        """Form button: ask first when case conditions of the template are not ticked."""
+        self.ensure_one()
+        if self.state == 'draft' and self._rc_missing_conditions():
+            wizard = self.env['rc.exam.condition.wizard'].create({'exam_id': self.id})
+            return {
+                'type': 'ir.actions.act_window',
+                'name': _('Case Conditions'),
+                'res_model': 'rc.exam.condition.wizard',
+                'res_id': wizard.id,
+                'view_mode': 'form',
+                'target': 'new',
+            }
+        return self.action_confirm_prep()
+
     def action_confirm_scan(self):
         self._rc_confirm_phase('scan', 'prep', 'scan')
 
@@ -253,6 +336,17 @@ class RcExamConsumption(models.Model):
     def action_cancel(self):
         self.filtered(lambda r: r.state == 'draft').sudo().write({'state': 'cancel'})
 
+
+    @api.model
+    def _rc_banner_company(self):
+        """Company shown in the dashboard banner (logo is loaded by the browser)."""
+        company = self.env.company
+        stamp = company.write_date.strftime('%Y%m%d%H%M%S') if company.write_date else ''
+        return {
+            'id': company.id,
+            'name': company.name,
+            'logo_url': '/web/image/res.company/%s/logo?unique=%s' % (company.id, stamp),
+        }
 
     @api.model
     def get_dashboard_data(self, room_id=False, date_from=False, date_to=False):
@@ -330,8 +424,10 @@ class RcExamConsumption(models.Model):
             'patient': rec.patient_id.name or '',
             'nurse': rec.nurse_id.name or '',
             'state': dict(rec._fields['state'].selection).get(rec.state, rec.state),
+            'state_key': rec.state,
         } for rec in records]
         return {
+            'company': self._rc_banner_company(),
             'rooms': [{'id': r.id, 'name': r.complete_name} for r in rooms],
             'selected_room_id': room_id or False,
             'kpis': {
@@ -392,6 +488,10 @@ class RcExamConsumptionLine(models.Model):
         string='Transferred Quantity', compute='_compute_qty_transferred',
         digits='Product Unit of Measure')
     notes = fields.Char()
+    template_line_id = fields.Many2one(
+        'rc.consumption.template.line', string='Template Line', readonly=True,
+        copy=False, ondelete='set null',
+        help='The template line this item came from. Items added by hand have none.')
     charged_to = fields.Char(compute='_compute_charged_to')
     locked = fields.Boolean(
         compute='_compute_locked',

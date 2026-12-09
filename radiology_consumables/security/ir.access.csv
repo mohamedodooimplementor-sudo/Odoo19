@@ -37,3 +37,13 @@ rule_rc_template_company,Template company scope,rc.consumption.template,,crud,"[
 rule_rc_template_line_company,Template line company scope,rc.consumption.template.line,,crud,"['|', ('template_id.company_id', '=', False), ('template_id.company_id', 'in', company_ids)]"
 rule_rc_ris_config_company,RIS config company scope,rc.ris.config,,crud,"[('company_id', 'in', company_ids)]"
 rule_rc_par_company,Room level company scope,rc.room.par,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rc_scrap_nurse,Scrap nurse,rc.scrap,radiology_consumables.group_rc_nurse,cru,"['|', ('room_id.rc_responsible_ids', 'in', [user.id]), ('create_uid', '=', user.id)]"
+rc_scrap_storekeeper,Scrap storekeeper,rc.scrap,radiology_consumables.group_rc_storekeeper,cru,
+rc_scrap_manager,Scrap manager,rc.scrap,radiology_consumables.group_rc_manager,crud,
+rc_scrap_line_nurse,Scrap line nurse,rc.scrap.line,radiology_consumables.group_rc_nurse,crud,"['|', ('scrap_id.room_id.rc_responsible_ids', 'in', [user.id]), ('create_uid', '=', user.id)]"
+rc_scrap_line_storekeeper,Scrap line storekeeper,rc.scrap.line,radiology_consumables.group_rc_storekeeper,crud,
+rule_rc_scrap_company,Scrap company scope,rc.scrap,,crud,"[('company_id', 'in', company_ids)]"
+rule_rc_scrap_line_company,Scrap line company scope,rc.scrap.line,,crud,"[('scrap_id.company_id', 'in', company_ids)]"
+rc_exam_scrap_wizard_nurse,Scrap wizard nurse,rc.exam.scrap.wizard,radiology_consumables.group_rc_nurse,crud,"[('create_uid', '=', user.id)]"
+rc_exam_scrap_wizard_line_nurse,Scrap wizard line nurse,rc.exam.scrap.wizard.line,radiology_consumables.group_rc_nurse,crud,"[('wizard_id.create_uid', '=', user.id)]"
+rc_exam_condition_wizard_nurse,Case conditions wizard nurse,rc.exam.condition.wizard,radiology_consumables.group_rc_nurse,crud,"[('create_uid', '=', user.id)]"

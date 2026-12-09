@@ -28,7 +28,9 @@
                             <field name="product_id"/>
                             <field name="qty"/>
                             <field name="uom_id"/>
-                            <field name="condition"/>
+                            <field name="on_contrast"/>
+                            <field name="on_allergy"/>
+                            <field name="on_gown"/>
                         </list>
                     </field>
                 </page>

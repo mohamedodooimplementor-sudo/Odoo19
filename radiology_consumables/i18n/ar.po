@@ -2206,3 +2206,212 @@ msgid ""
 msgstr ""
 "كل دور تشغيلي يشمل الأدوار الأدنى منه (المدير > أمين المخزن > ممرض الغرفة). "
 "دور المحلل مستقل ولا يحتاج أي دور تشغيلي."
+
+#. module: radiology_consumables
+msgid "Scrap"
+msgstr "سكراب (هالك)"
+
+#. module: radiology_consumables
+msgid "Room Scrap"
+msgstr "هالك الغرفة"
+
+#. module: radiology_consumables
+msgid "Loss Location"
+msgstr "مخزن الفاقد (Loss)"
+
+#. module: radiology_consumables
+msgid "Products"
+msgstr "المنتجات"
+
+#. module: radiology_consumables
+msgid "Scrap Qty"
+msgstr "كمية الهالك"
+
+#. module: radiology_consumables
+msgid "In Exam"
+msgstr "في الفحص"
+
+#. module: radiology_consumables
+msgid "Exam Product"
+msgstr "منتج الفحص"
+
+#. module: radiology_consumables
+msgid "Reason"
+msgstr "السبب"
+
+#. module: radiology_consumables
+msgid "Confirm"
+msgstr "تأكيد"
+
+#. module: radiology_consumables
+msgid "Confirm & Replace"
+msgstr "تأكيد وتعبئة"
+
+#. module: radiology_consumables
+msgid "Discard"
+msgstr "إلغاء"
+
+#. module: radiology_consumables
+msgid "Stock Transfer"
+msgstr "الأمر المخزني"
+
+#. module: radiology_consumables
+msgid "Damaged"
+msgstr "مكسور"
+
+#. module: radiology_consumables
+msgid "Other"
+msgstr "أخرى"
+
+#. module: radiology_consumables
+msgid "Responsible"
+msgstr "المسؤول"
+
+#. module: radiology_consumables
+msgid "Scraps"
+msgstr "عمليات الهالك"
+
+#. module: radiology_consumables
+msgid "Exam Line"
+msgstr "سطر الفحص"
+
+#. module: radiology_consumables
+msgid "Add at least one product with a quantity."
+msgstr "أضف منتجًا واحدًا على الأقل بكمية."
+
+#. module: radiology_consumables
+msgid "Please configure the Loss / Scrap Location in Consumables Setup."
+msgstr "من فضلك حدد مخزن الفاقد (Loss) في إعدادات المستهلكات."
+
+#. module: radiology_consumables
+msgid "A confirmed scrap cannot be changed."
+msgstr "لا يمكن تعديل هالك تم تأكيده."
+
+#. module: radiology_consumables
+msgid "A confirmed scrap cannot be deleted."
+msgstr "لا يمكن حذف هالك تم تأكيده."
+
+#. module: radiology_consumables
+msgid "Choose products of this exam only."
+msgstr "اختر منتجات هذا الفحص فقط."
+
+#. module: radiology_consumables
+msgid "You cannot scrap on a cancelled exam."
+msgstr "لا يمكن عمل هالك على فحص ملغي."
+
+#. module: radiology_consumables
+msgid "Choose the room before scrapping."
+msgstr "اختر الغرفة قبل عمل الهالك."
+
+#. module: radiology_consumables
+msgid "This exam has no products to scrap."
+msgstr "لا توجد منتجات في هذا الفحص."
+
+#. module: radiology_consumables
+msgid "There is no stock transfer linked to this scrap."
+msgstr "لا يوجد أمر مخزني مرتبط بهذا الهالك."
+
+#. module: radiology_consumables
+msgid "Taken from the Loss / Scrap Location in Consumables Setup."
+msgstr "مأخوذ من مخزن الفاقد في إعدادات المستهلكات."
+
+#. module: radiology_consumables
+msgid "Scrap the products and reduce their quantity on the exam"
+msgstr "اعمل هالك للمنتجات وقلّل كميتها من الفحص"
+
+#. module: radiology_consumables
+msgid "Scrap the products but keep the exam quantity unchanged"
+msgstr "اعمل هالك للمنتجات مع إبقاء كمية الفحص كما هي"
+
+#. module: radiology_consumables
+msgid "This exam has no products in an open stage to scrap."
+msgstr "لا توجد منتجات في مرحلة مفتوحة في هذا الفحص لعمل هالك."
+
+#. module: radiology_consumables
+msgid "%s belongs to a stage that is already confirmed, so it cannot be scrapped here."
+msgstr "%s تابع لمرحلة تم تأكيدها بالفعل، لذلك لا يمكن عمل هالك له من هنا."
+
+#. module: radiology_consumables
+msgid "Case conditions"
+msgstr "شروط الحالة"
+
+
+#. module: radiology_consumables
+msgid "Check the case conditions that apply: %s. The template has items that are added only when these are ticked; they are added as soon as you tick."
+msgstr "علّم على شروط الحالة المناسبة: %s. القالب فيه منتجات بتتضاف فقط لما يتم التعليم عليها، وبتتضاف أول ما تعلّم."
+
+#. module: radiology_consumables
+msgid "Case Conditions"
+msgstr "شروط الحالة"
+
+#. module: radiology_consumables
+msgid "This exam's template has items that are added only for certain cases. Tick the ones that apply. If none applies, leave them unticked and confirm."
+msgstr "قالب الفحص ده فيه منتجات بتتضاف في حالات معينة بس. علّم على اللي ينطبق. ولو مفيش حاجة تنطبق سيبهم من غير تعليم وأكّد."
+
+#. module: radiology_consumables
+msgid "Save Conditions Only"
+msgstr "حفظ الشروط فقط"
+
+#. module: radiology_consumables
+msgid "Template Line"
+msgstr "سطر القالب"
+
+#. module: radiology_consumables
+msgid "The template line this item came from. Items added by hand have none."
+msgstr "سطر القالب اللي المنتج ده جه منه. المنتجات المضافة يدوي ملهاش سطر."
+
+#. module: radiology_consumables
+msgid "Exam Case Conditions"
+msgstr "شروط حالة الفحص"
+
+#. module: radiology_consumables
+msgid "Quantity above the exam"
+msgstr "الكمية أعلى من الفحص"
+
+#. module: radiology_consumables
+msgid "Scrap quantity (%(qty)s) is higher than the quantity on the exam (%(exam)s). "Confirm" will refuse it; use "Confirm & Replace" to keep the exam quantity unchanged."
+msgstr "كمية الهالك (%(qty)s) أعلى من الكمية في الفحص (%(exam)s). زرار "تأكيد" هيرفضها، استخدم "تأكيد واستبدال" لإبقاء كمية الفحص كما هي."
+
+#. module: radiology_consumables
+msgid "Quantity of this product still on the exam, in stages that are open."
+msgstr "الكمية المتبقية من المنتج ده في الفحص، في المراحل المفتوحة."
+
+#. module: radiology_consumables
+msgid "Payments"
+msgstr "المدفوعات"
+
+#. module: radiology_consumables
+msgid "Payment Status"
+msgstr "حالة الدفع"
+
+#. module: radiology_consumables
+msgid "Not Invoiced"
+msgstr "غير مفوتر"
+
+#. module: radiology_consumables
+msgid "Not Paid"
+msgstr "غير مدفوع"
+
+#. module: radiology_consumables
+msgid "Partially Paid"
+msgstr "مدفوع جزئياً"
+
+#. module: radiology_consumables
+msgid "Paid"
+msgstr "مدفوع"
+
+#. module: radiology_consumables
+msgid "Partial"
+msgstr "جزئي"
+
+#. module: radiology_consumables
+msgid "Radiology Consumables A4"
+msgstr "مستلزمات الأشعة A4"
+
+#. module: radiology_consumables
+msgid "Same idea as the invoice payment status, shown on the sales order."
+msgstr "نفس فكرة حالة دفع الفاتورة، معروضة على أمر البيع."
+
+#. module: radiology_consumables
+msgid "Pending Payment"
+msgstr "بانتظار الدفع"

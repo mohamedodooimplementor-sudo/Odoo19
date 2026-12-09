@@ -12,4 +12,10 @@
         <field name="prefix">RCI/%(year)s/</field>
         <field name="padding">5</field>
     </record>
+    <record id="seq_rc_scrap" model="ir.sequence">
+        <field name="name">Room Scrap</field>
+        <field name="code">rc.scrap</field>
+        <field name="prefix">RCS/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
 </odoo>
