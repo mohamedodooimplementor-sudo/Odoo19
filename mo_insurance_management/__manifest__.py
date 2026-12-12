@@ -51,7 +51,9 @@ Main features
   multi-company rules; accounting records cannot be deleted
 """,
     "author": "Eng. M.Aboelmagde",
-    "license": "LGPL-3",
+    "license": "OPL-1",
+    "price": 250.00,
+    "currency": "USD",
     "depends": ["sale_management", "account", "contacts"],
     "assets": {
         "web.assets_backend": [
